@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-park {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-park:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-park:active {
+            transform: translateY(0);
+        }
+
+        .btn-park:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .qr-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .qr-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .qr-code {
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+        }
+
+        .spot-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f5e8;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .spot-info h3 {
+            color: #2e7d32;
+            margin-bottom: 5px;
+        }
+
+        .spot-info p {
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .instructions h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            text-align: left;
+            color: #555;
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Smart Parking</h1>
+        <p class="subtitle">Enter your car plate number to get your parking spot</p>
+        
+        <div class="instructions">
+            <h3>How to use:</h3>
+            <ul>
+                <li>Enter your car plate number (e.g., ABC 1234)</li>
+                <li>Click "Start Parking" or press Enter</li>
+                <li>Get your QR code for the assigned parking spot</li>
+                <li>Scan the QR code at the parking entrance</li>
+            </ul>
+        </div>
+
+        <div class="input-group">
+            <label for="carPlate">Car Plate Number:</label>
+            <input type="text" id="carPlate" placeholder="e.g., ABC 1234" maxlength="12">
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+
+        <button class="btn-park" id="parkBtn" onclick="startParking()">Start Parking</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Assigning parking spot...</p>
+        </div>
+
+        <div class="qr-container" id="qrContainer">
+            <h2>Your Parking QR Code</h2>
+            <div class="qr-code" id="qrCode">
+                <!-- QR code will be generated here -->
+            </div>
+            <div class="spot-info" id="spotInfo">
+                <h3>Parking Spot Assigned!</h3>
+                <p id="spotDetails"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- QRCode.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        // Parking spot URLs
+        const parkingSpots = [
+            'https://deasth.github.io/parking_demo/spot1.html',
+            'https://deasth.github.io/parking_demo/spot2.html',
+            'https://deasth.github.io/parking_demo/spot3.html',
+            'https://deasth.github.io/parking_demo/spot4.html'
+        ];
+
+        let qrcode = null;
+
+        // Validate car plate number
+        function validateCarPlate(plate) {
+            // Remove extra spaces and convert to uppercase
+            plate = plate.replace(/\s+/g, ' ').trim().toUpperCase();
+            
+            // Basic validation for Malaysian car plates
+            // Format: ABC 1234 or ABCD 1234 or WXY 1234
+            const platePattern = /^[A-Z]{2,4}\s?\d{1,4}$/;
+            
+            if (!plate) {
+                return { valid: false, message: 'Please enter a car plate number' };
+            }
+            
+            if (!platePattern.test(plate)) {
+                return { 
+                    valid: false, 
+                    message: 'Invalid format. Please use format like ABC 1234' 
+                };
+            }
+            
+            return { valid: true, plate: plate };
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            
+            // Hide error after 3 seconds
+            setTimeout(() => {
+                errorElement.classList.remove('show');
+            }, 3000);
+        }
+
+        // Hide error message
+        function hideError() {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.classList.remove('show');
+        }
+
+        // Start parking process
+        function startParking() {
+            const carPlateInput = document.getElementById('carPlate');
+            const carPlate = carPlateInput.value;
+            
+            // Validate input
+            const validation = validateCarPlate(carPlate);
+            if (!validation.valid) {
+                showError(validation.message);
+                return;
+            }
+            
+            hideError();
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('qrContainer').classList.remove('show');
+            document.getElementById('parkBtn').disabled = true;
+            
+            // Simulate processing time
+            setTimeout(() => {
+                generateQRCode(validation.plate);
+            }, 1500);
+        }
+
+        // Generate QR code
+        function generateQRCode(carPlate) {
+            // Select random parking spot
+            const randomSpot = parkingSpots[Math.floor(Math.random() * parkingSpots.length)];
+            const spotNumber = randomSpot.match(/spot(\d+)\.html/)[1];
+            
+            // Create URL with car plate parameter
+            const parkingUrl = `${randomSpot}?plate=${encodeURIComponent(carPlate)}&time=${new Date().toISOString()}`;
+            
+            // Clear previous QR code
+            const qrCodeElement = document.getElementById('qrCode');
+            qrCodeElement.innerHTML = '';
+            
+            // Generate new QR code
+            qrcode = new QRCode(qrCodeElement, {
+                text: parkingUrl,
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // Update spot information
+            document.getElementById('spotDetails').innerHTML = `
+                <strong>Spot:</strong> ${spotNumber}<br>
+                <strong>Plate:</strong> ${carPlate}<br>
+                <strong>Time:</strong> ${new Date().toLocaleString()}
+            `;
+            
+            // Hide loading and show QR code
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('qrContainer').classList.add('show');
+            document.getElementById('parkBtn').disabled = false;
+        }
+
+        // Handle Enter key press
+        document.getElementById('carPlate').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                startParking();
+            }
+        });
+
+        // Clear error on input
+        document.getElementById('carPlate').addEventListener('input', function() {
+            hideError();
+        });
+
+        // Auto-format car plate input
+        document.getElementById('carPlate').addEventListener('input', function(e) {
+            let value = e.target.value.toUpperCase();
+            
+            // Remove extra spaces
+            value = value.replace(/\s+/g, ' ');
+            
+            // Add space after letters if not present
+            if (value.match(/^[A-Z]+$/)) {
+                // User is still typing letters, don't add space yet
+            } else if (value.match(/^[A-Z]+\d+$/) && !value.includes(' ')) {
+                // Add space between letters and numbers
+                value = value.replace(/^([A-Z]+)(\d+)$/, '$1 $2');
+            }
+            
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>
